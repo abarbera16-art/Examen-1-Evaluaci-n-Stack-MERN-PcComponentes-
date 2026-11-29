@@ -15,6 +15,7 @@ module.exports = function createRouterCliente(dbService,config) {
     router.post('/Registro', authController.registro() );
     router.get('/LoginGoogle', authController.loginGoogle() );
     router.get('/LoginGoogleCallback', authController.loginGoogleCallback() );
+    router.use('/Direcciones/:clienteId', authController.verificacionJwt());
 
     return router;
 }

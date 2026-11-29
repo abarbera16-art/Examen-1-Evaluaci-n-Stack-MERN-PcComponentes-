@@ -13,6 +13,7 @@
         this.googleoAuthService = new GoogleoAuthService({ clientId, clientSecret, redirectUri });
     }
     
+
     login() {
         return async (req, res) => {
             const { email, password } = req.body;
@@ -41,6 +42,8 @@
             }
         };
     }
+
+
 
     registro() {
         return async (req, res) => {
@@ -72,6 +75,27 @@
                 console.log(`Error en AuthController.loginGoogle: ${error.message}`);
                 res.status(200).json(new ResponseApi(1, `Error al obtener la URL de login con Google: ${error.message}`, null).toPrimitives());
             }
+        };
+    }
+
+        verificacionJwt() {
+            return (req, res, next) =>{
+                const autorizacion = req.headers.authorization;
+                if (!autorizacion) {
+                    return res.status(403).json(
+                        new ResponseApi(1, 'Acceso prohibido', null).toPrimitives()
+                    );
+                }
+            
+
+            const token = autorizacion.split(' ')[1];
+            const payload= this.jwtTokenService.verifyToken(token);
+            if(!payload || !payload._id || String(payload._id) !== req.params.clienteId){
+                return res.status(403).json(
+                    new ResponseApi(1,'Acceso Prohibido', null).toPrimitives()
+                );
+            }
+            next();
         };
     }
 
@@ -122,6 +146,10 @@
             }
         };
     }
-}   
+
+
+
+
+ }
 
 module.exports = AuthController ;
