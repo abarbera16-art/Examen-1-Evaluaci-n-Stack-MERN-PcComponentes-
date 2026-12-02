@@ -25,7 +25,7 @@ export function createHttpClient( { baseUrl='/api', getToken=()=>null, onUnautho
         
         const {codigo, mensaje, datos}=await response.json();
         if(!response.ok) {
-            if(response.status === 401 && token) onUnauthorized(); // token caducado ---> cerrar sesion o usar refresh token
+            if(response.status === 401 && token || response.status === 403) onUnauthorized(); // token caducado ---> cerrar sesion o usar refresh token
             throw new HttpError(response.status, mensaje || 'Unknown error');
         }
         

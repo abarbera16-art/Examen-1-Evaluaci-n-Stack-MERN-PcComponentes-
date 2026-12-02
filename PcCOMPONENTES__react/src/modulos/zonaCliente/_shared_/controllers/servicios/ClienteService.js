@@ -1,20 +1,30 @@
 import { createHttpClient } from "../../../../_shared_/controllers/httpClient.js";
 import useStore from "../../../../_shared_/controllers/hooks/zustandState/zustandGlobalState.Hook.js";
-
+import Swal from 'sweetalert2';
 
 
 const fetchEndPointsCliente=createHttpClient({
     baseUrl: 'http://localhost:3000/api/Cliente',
     getToken: ()=>useStore.getState().accessToken,
-    onUnauthorized: ()=>useStore.getState().resetSesion()
+    onUnauthorized: () => {
+        const store = useStore.getState();
+        store.resetSesion();
+        store.resetCliente();
+
+        Swal.fire({
+        icon: 'warning',
+        title: 'Aceso prohibido',
+        text: 'tu sesion no es valida, inicia sesion otra vez',
+    }).then(() =>{window.location.assign('/Cliente/LoginRegistro')});
+    }
 });
 
 export default class ClienteService {
     static async login(email, password) {
         try {
-            const {codigo, mensaje, datos} = await fetchEndPointsCliente.post('/Login', { email, password });
-            if (codigo !== 0) throw new Error(`Error en la respuesta de la API: ${mensaje}`);
-            return datos || null;
+           const { codigo, mensaje, datos } = await fetchEndPointsCliente.post('/Login', { email, password });
+                if (codigo !== 0) throw new Error(`Error en la respuesta de la API: ${mensaje}`);
+                return datos || null;
         } catch (error) {
             console.error('Error al iniciar sesión:', error);
             return null;
@@ -31,7 +41,19 @@ export default class ClienteService {
             return null;
         }
     }
-
+    static async actualizarDirecciones(clienteId, direcciones) {
+    try {
+        const { codigo, mensaje, datos } = await fetchEndPointsCliente.put(
+            `/Direcciones/${clienteId}`,
+            { direcciones }
+        );
+        if (codigo !== 0) throw new Error(`Error en la respuesta de la API: ${mensaje}`);
+        return datos || null;
+    } catch (error) {
+        console.error('Error al actualizar direcciones:', error);
+        return null;
+    }
+}
     static async getGoogleUrlCallBack() {
         try {
             const {codigo, mensaje, datos} = await fetchEndPointsCliente.get('/LoginGoogle');

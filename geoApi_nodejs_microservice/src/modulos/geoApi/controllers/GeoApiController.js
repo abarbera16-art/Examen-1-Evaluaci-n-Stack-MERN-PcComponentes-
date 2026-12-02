@@ -7,7 +7,7 @@ class GeoApiController {
     listaProvincias(){
         return async (req,res)=>{
             try{
-                const provincias=await this.dbService.selectMany('provincias');
+                const provincias=await this.dbService.selectMany('Provincias');
                 const response=new ResponseAPI(0,'Lista de provincias obtenida correctamente',{provincias});
                 res.status(200).json(response.toPrimitives());
             }
@@ -23,10 +23,10 @@ class GeoApiController {
         return async (req,res)=>{
             const { codProv }=req.query;
             try{
-                const provincia=await this.dbService.selectOne('provincias',{CPRO: codProv});
+                const provincia=await this.dbService.selectOne('Provincias',{CPRO: codProv});
                 if(!provincia) throw new Error(`No existe una provincia con el código: ${codProv}`);
 
-                const poblaciones=await this.dbService.selectMany('poblaciones',{CPRO: codProv});
+                const poblaciones=await this.dbService.selectMany('Poblaciones',{CPRO: codProv});
                 const response=new ResponseAPI(0,`Lista de poblaciones de la provincia ${provincia.PRO} obtenida correctamente`,{poblaciones});
 
                 res.status(200).json(response.toPrimitives());
